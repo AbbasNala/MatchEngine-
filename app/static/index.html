@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MatchEngine — Startup–Investor Semantic Matchmaker</title>
+  <style>
+    :root {
+      --canvas: #f7f7f5;
+      --sidebar: #fcfcfb;
+      --surface: #ffffff;
+      --surface-muted: #f2f2ee;
+      --border: #eaeae4;
+      --border-strong: #d8d8d0;
+      --ink: #141715;
+      --ink-muted: #666b68;
+      --ink-subtle: #8e9490;
+      --emerald: #1f8a4c;
+      --emerald-bright: #22c55e;
+      --emerald-soft: #eaf6ee;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --radius: 12px;
+      --shadow-sm: 0 1px 2px rgba(20, 23, 21, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--canvas);
+      color: var(--ink);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 248px 1fr;
+      min-height: 100vh;
+    }
+
+    @media (max-width: 920px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 6px;
+      margin-bottom: 12px;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--ink);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .brand-name {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .workspace-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .ws-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: var(--surface-muted);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-weight: 700;
+    }
+
+    .ws-title { font-size: 12.5px; font-weight: 600; }
+    .ws-sub { font-size: 11px; color: var(--ink-subtle); }
+
+    .nav-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--ink-subtle);
+      text-transform: uppercase;
+      padding: 0 8px 6px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      width: 100%;
+      text-align: left;
+    }
+
+    .nav-item:hover { background: var(--surface-muted); color: var(--ink); }
+    .nav-item.active {
+      background: var(--surface-muted);
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .nav-left { display: flex; align-items: center; gap: 9px; }
+
+    .nav-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .nav-badge.soft {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+
+    .sidebar-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 12px 6px;
+    }
+
+    .index-quota-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .quota-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--ink-subtle);
+      text-transform: uppercase;
+    }
+
+    .quota-value {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 4px 0 8px;
+      letter-spacing: -0.02em;
+    }
+
+    .quota-value span {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-subtle);
+    }
+
+    .seg-bar {
+      display: grid;
+      grid-template-columns: repeat(16, 1fr);
+      gap: 2px;
+      margin-bottom: 6px;
+    }
+
+    .seg {
+      height: 6px;
+      border-radius: 2px;
+      background: #e5e7eb;
+    }
+
+    .seg.on { background: var(--emerald); }
+
+    .quota-foot { font-size: 11px; color: var(--ink-subtle); }
+
+    /* Main Column */
+    .main-col {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      height: 54px;
+      border-bottom: 1px solid var(--border);
+      background: var(--canvas);
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      width: 260px;
+      max-width: 100%;
+    }
+
+    .search-box input {
+      border: none;
+      outline: none;
+      font: inherit;
+      font-size: 12.5px;
+      width: 100%;
+      background: transparent;
+      color: var(--ink);
+    }
+
+    .content {
+      padding: 24px 28px 48px;
+      max-width: 1180px;
+      width: 100%;
+      display: grid;
+      gap: 18px;
+    }
+
+    .page-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .page-head h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .page-head p {
+      margin: 4px 0 0;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+
+    .preset-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pill-btn:hover, .pill-btn.active {
+      border-color: var(--emerald);
+      color: var(--emerald);
+      background: var(--emerald-soft);
+    }
+
+    /* 4-Col Unified KPI Strip */
+    .kpi-strip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    @media (max-width: 820px) {
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .kpi-cell {
+      padding: 16px 18px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .kpi-cell:last-child { border-right: none; }
+
+    .kpi-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--ink-subtle);
+      text-transform: uppercase;
+    }
+
+    .kpi-val {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin: 4px 0 2px;
+    }
+
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--emerald);
+      font-weight: 500;
+    }
+
+    .kpi-sub.muted { color: var(--ink-subtle); }
+
+    .mini-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 30px;
+    }
+
+    .mini-bar {
+      width: 4px;
+      border-radius: 2px;
+      background: #bbf7d0;
+    }
+
+    .mini-bar.hi { background: var(--emerald); }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--ink-subtle);
+      margin: 2px 0 0;
+    }
+
+    /* Startup Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 980px) { .form-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .span-2 { grid-column: span 2; }
+    .span-3 { grid-column: span 3; }
+    .span-5 { grid-column: 1 / -1; }
+
+    @media (max-width: 980px) { .span-2, .span-3 { grid-column: 1 / -1; } }
+
+    label.fl {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    input.inp, select.inp, textarea.inp {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      font: inherit;
+      font-size: 13px;
+      background: var(--canvas);
+      color: var(--ink);
+    }
+
+    input.inp:focus, select.inp:focus, textarea.inp:focus {
+      outline: 2px solid rgba(31, 138, 76, 0.22);
+      border-color: var(--emerald);
+      background: #fff;
+    }
+
+    textarea.inp { min-height: 58px; resize: vertical; }
+
+    .form-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+
+    .checks {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .checks label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+
+    .btn-run {
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 18px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-run:hover:not(:disabled) { background: #272c28; }
+    .btn-run:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* Chart Card */
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: #141715;
+      color: #fff;
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 11.5px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+      display: none;
+      min-width: 155px;
+      z-index: 10;
+    }
+
+    /* Bottom Two-Panel Grid */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) { .split-grid { grid-template-columns: 1fr; } }
+
+    .match-row {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .match-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .match-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .inv-name { font-size: 14px; font-weight: 700; }
+    .inv-type { font-size: 12px; color: var(--ink-subtle); margin-left: 6px; }
+
+    .score-num {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .score-bar-track {
+      height: 5px;
+      background: var(--surface-muted);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .score-bar-fill {
+      height: 100%;
+      background: var(--emerald);
+      border-radius: 999px;
+    }
+
+    .explain-line {
+      font-size: 12.5px;
+      color: var(--ink);
+      white-space: pre-line;
+      margin-bottom: 6px;
+    }
+
+    .meta-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .mtag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface-muted);
+      color: var(--ink-muted);
+    }
+    .mtag.ok { background: var(--emerald-soft); color: var(--emerald); }
+
+    .status-msg {
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      margin-top: 10px;
+      display: none;
+    }
+    .status-msg.loading { display: block; background: var(--emerald-soft); color: var(--emerald); }
+    .status-msg.error { display: block; background: var(--red-soft); color: var(--red); }
+
+    .hidden { display: none !important; }
+
+    table.dir-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    table.dir-table th {
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-subtle);
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    table.dir-table td {
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand-row">
+          <div class="brand-mark">M</div>
+          <div class="brand-name">MatchEngine</div>
+        </div>
+
+        <div class="workspace-box">
+          <div class="ws-icon">VL</div>
+          <div>
+            <div class="ws-title">Venture Launcher</div>
+            <div class="ws-sub">Investor Matchmaking</div>
+          </div>
+        </div>
+
+        <div class="nav-label">Workspace</div>
+        <div class="nav-list">
+          <button type="button" class="nav-item active" data-view="overview">
+            <span class="nav-left"><span>◈</span> Overview</span>
+          </button>
+          <button type="button" class="nav-item" data-view="directory">
+            <span class="nav-left"><span>▤</span> Investor Index</span>
+            <span class="nav-badge" id="navInvCount">12</span>
+          </button>
+          <button type="button" class="nav-item" data-view="add-investor">
+            <span class="nav-left"><span>＋</span> Add Investor</span>
+          </button>
+          <a class="nav-item" href="/docs" target="_blank" rel="noopener">
+            <span class="nav-left"><span>↗</span> Swagger API Docs</span>
+          </a>
+        </div>
+
+        <div class="sidebar-divider"></div>
+        <div class="nav-label">Quick Presets</div>
+        <div class="nav-list">
+          <button type="button" class="nav-item preset-nav" data-preset="agrogrid">
+            <span class="nav-left">• AgroGrid</span>
+            <span class="nav-badge soft">Agri</span>
+          </button>
+          <button type="button" class="nav-item preset-nav" data-preset="ledgerpulse">
+            <span class="nav-left">• LedgerPulse</span>
+            <span class="nav-badge soft">Fin</span>
+          </button>
+          <button type="button" class="nav-item preset-nav" data-preset="medsight">
+            <span class="nav-left">• MedSight AI</span>
+            <span class="nav-badge soft">Med</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="index-quota-card">
+        <div class="quota-label">FAISS Vector Index</div>
+        <div class="quota-value" id="quotaVal">12 <span>/ 50 theses</span></div>
+        <div class="seg-bar" id="segBar"></div>
+        <div class="quota-foot" id="modeFoot">Mode: checking...</div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-col">
+      <header class="topbar">
+        <div class="breadcrumb">
+          <span>Venture Launcher</span>
+          <span>›</span>
+          <strong id="crumbTitle">Overview</strong>
+        </div>
+        <div class="search-box">
+          <span style="color:var(--ink-subtle); font-size:13px;">⌕</span>
+          <input type="text" id="filterSearch" placeholder="Filter matched investors..." />
+        </div>
+      </header>
+
+      <!-- OVERVIEW VIEW -->
+      <main class="content" id="view-overview">
+        <div class="page-head">
+          <div>
+            <h1>Startup–Investor Matchmaker</h1>
+            <p>Hybrid FAISS thesis similarity + metadata alignment with 2-line AI explanations.</p>
+          </div>
+          <div class="preset-pills">
+            <button type="button" class="pill-btn active" data-preset="agrogrid">AgroGrid (AgriTech)</button>
+            <button type="button" class="pill-btn" data-preset="ledgerpulse">LedgerPulse (FinTech)</button>
+            <button type="button" class="pill-btn" data-preset="medsight">MedSight AI (HealthTech)</button>
+          </div>
+        </div>
+
+        <!-- 4-Column KPI Strip -->
+        <section class="kpi-strip">
+          <div class="kpi-cell">
+            <div>
+              <div class="kpi-label">Investors Indexed</div>
+              <div class="kpi-val" id="kpiInvestors">12</div>
+              <div class="kpi-sub">FAISS IndexFlatIP</div>
+            </div>
+            <div class="mini-bars">
+              <div class="mini-bar" style="height:14px"></div>
+              <div class="mini-bar" style="height:20px"></div>
+              <div class="mini-bar hi" style="height:26px"></div>
+              <div class="mini-bar hi" style="height:22px"></div>
+              <div class="mini-bar hi" style="height:28px"></div>
+            </div>
+          </div>
+
+          <div class="kpi-cell">
+            <div>
+              <div class="kpi-label">Top Match Score</div>
+              <div class="kpi-val" id="kpiTopScore">--</div>
+              <div class="kpi-sub" id="kpiTopName">Run a match</div>
+            </div>
+            <svg width="56" height="28" viewBox="0 0 56 28">
+              <path d="M2 24 C12 20, 20 12, 28 15 C36 18, 44 6, 54 4" fill="none" stroke="#1f8a4c" stroke-width="2" />
+            </svg>
+          </div>
+
+          <div class="kpi-cell">
+            <div>
+              <div class="kpi-label">Top Thesis Sim</div>
+              <div class="kpi-val" id="kpiSim">--</div>
+              <div class="kpi-sub muted">Cosine similarity</div>
+            </div>
+            <div class="mini-bars">
+              <div class="mini-bar hi" style="height:24px"></div>
+              <div class="mini-bar hi" style="height:19px"></div>
+              <div class="mini-bar" style="height:14px"></div>
+              <div class="mini-bar" style="height:10px"></div>
+            </div>
+          </div>
+
+          <div class="kpi-cell">
+            <div>
+              <div class="kpi-label">Active Engine</div>
+              <div class="kpi-val" id="kpiMode" style="font-size:19px;">--</div>
+              <div class="kpi-sub muted" id="kpiModel">--</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Startup Profile Input Card -->
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Startup Profile &amp; Filters</h2>
+              <p class="card-sub">Edit any field or select a preset above, then click Run Match.</p>
+            </div>
+          </div>
+          <form id="matchForm" class="form-grid">
+            <div>
+              <label class="fl" for="startup_name">Startup Name</label>
+              <input class="inp" id="startup_name" required value="AgroGrid" />
+            </div>
+            <div>
+              <label class="fl" for="sector">Sector</label>
+              <input class="inp" id="sector" required value="AgriTech" />
+            </div>
+            <div>
+              <label class="fl" for="stage">Stage</label>
+              <select class="inp" id="stage">
+                <option>Pre-Seed</option>
+                <option selected>Seed</option>
+                <option>Series A</option>
+              </select>
+            </div>
+            <div>
+              <label class="fl" for="funding_ask_usd">Ask (USD)</label>
+              <input class="inp" id="funding_ask_usd" type="number" min="10000" required value="750000" />
+            </div>
+            <div>
+              <label class="fl" for="geography">Geography</label>
+              <input class="inp" id="geography" required value="India" />
+            </div>
+            <div class="span-2">
+              <label class="fl" for="traction_summary">Traction Summary</label>
+              <input class="inp" id="traction_summary" value="$18K MRR across 42 FPOs in Rajasthan, 22% MoM growth, 11.4x LTV:CAC." />
+            </div>
+            <div class="span-3">
+              <label class="fl" for="pitch_summary">Pitch Summary</label>
+              <textarea class="inp" id="pitch_summary" required>AI vision farm-gate produce grading and dynamic cold-chain routing platform connecting smallholder FPOs in Rajasthan to institutional food processors with T+1 payouts.</textarea>
+            </div>
+            <div class="span-5 form-actions">
+              <div class="checks">
+                <label><input type="checkbox" id="strict_stage_filter" /> Strict Stage</label>
+                <label><input type="checkbox" id="strict_check_filter" /> Strict Check Size</label>
+                <label><input type="checkbox" id="strict_sector_filter" /> Strict Sector</label>
+                <label>Top K: <input class="inp" id="top_k" type="number" min="1" max="12" value="5" style="width:62px; padding:4px 6px;" /></label>
+              </div>
+              <button type="submit" class="btn-run" id="runMatchBtn">Run Semantic Match</button>
+            </div>
+          </form>
+          <div id="matchStatus" class="status-msg"></div>
+        </section>
+
+        <!-- Visual Score Breakdown Chart -->
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Match Score Curve Across Top Investors</h2>
+              <p class="card-sub">Hover points to inspect Hybrid Match Score vs Semantic Thesis Similarity.</p>
+            </div>
+          </div>
+          <div class="chart-wrap" id="chartWrap">
+            <svg id="scoreChart" width="100%" height="210" viewBox="0 0 820 210" preserveAspectRatio="none"></svg>
+            <div id="chartTooltip" class="chart-tooltip"></div>
+          </div>
+        </section>
+
+        <!-- Bottom Two-Panel Results -->
+        <section class="split-grid">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Ranked Investor Matches</h2>
+                <p class="card-sub" id="resultsMeta">Waiting for match run...</p>
+              </div>
+            </div>
+            <div id="matchesList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Scoring Weights &amp; Fit Summary</h2>
+                <p class="card-sub">How the 0–100 hybrid Match Score is computed</p>
+              </div>
+            </div>
+            <div id="fitSummaryPanel" style="font-size:13px; color:var(--ink-muted);">
+              <p style="margin-top:0;">Each investor is evaluated on two signals:</p>
+              <div style="margin-bottom:10px;">
+                <div style="display:flex; justify-content:space-between; font-weight:600; color:var(--ink);">
+                  <span>Semantic Thesis Similarity (FAISS)</span><span>55%</span>
+                </div>
+                <div class="score-bar-track"><div class="score-bar-fill" style="width:55%"></div></div>
+              </div>
+              <div style="margin-bottom:10px;">
+                <div style="display:flex; justify-content:space-between; font-weight:600; color:var(--ink);">
+                  <span>Sector Alignment</span><span>15%</span>
+                </div>
+                <div class="score-bar-track"><div class="score-bar-fill" style="width:15%"></div></div>
+              </div>
+              <div style="margin-bottom:10px;">
+                <div style="display:flex; justify-content:space-between; font-weight:600; color:var(--ink);">
+                  <span>Stage Fit</span><span>13%</span>
+                </div>
+                <div class="score-bar-track"><div class="score-bar-fill" style="width:13%"></div></div>
+              </div>
+              <div style="margin-bottom:10px;">
+                <div style="display:flex; justify-content:space-between; font-weight:600; color:var(--ink);">
+                  <span>Check-Size Range Fit</span><span>12%</span>
+                </div>
+                <div class="score-bar-track"><div class="score-bar-fill" style="width:12%"></div></div>
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-weight:600; color:var(--ink);">
+                  <span>Geography Fit</span><span>5%</span>
+                </div>
+                <div class="score-bar-track"><div class="score-bar-fill" style="width:5%"></div></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- DIRECTORY VIEW -->
+      <main class="content hidden" id="view-directory">
+        <div class="page-head">
+          <div>
+            <h1>Indexed Investor Directory</h1>
+            <p>All investor theses currently embedded in the local FAISS index.</p>
+          </div>
+        </div>
+        <section class="card" style="overflow-x:auto;">
+          <table class="dir-table">
+            <thead>
+              <tr>
+                <th>Investor</th>
+                <th>Stages</th>
+                <th>Sectors</th>
+                <th>Check Range</th>
+                <th>Thesis</th>
+              </tr>
+            </thead>
+            <tbody id="dirBody"></tbody>
+          </table>
+        </section>
+      </main>
+
+      <!-- ADD INVESTOR VIEW -->
+      <main class="content hidden" id="view-add-investor">
+        <div class="page-head">
+          <div>
+            <h1>Add Investor to FAISS Index</h1>
+            <p>Embed a new investor thesis and immediately include it in semantic matching.</p>
+          </div>
+        </div>
+        <section class="card">
+          <form id="addInvForm" class="form-grid">
+            <div>
+              <label class="fl">Investor ID Slug</label>
+              <input class="inp" id="new_inv_id" required placeholder="e.g. jaipur-seed-fund" />
+            </div>
+            <div>
+              <label class="fl">Investor Name</label>
+              <input class="inp" id="new_inv_name" required placeholder="e.g. Jaipur Seed Fund" />
+            </div>
+            <div>
+              <label class="fl">Firm Type</label>
+              <input class="inp" id="new_inv_type" value="Micro-VC" />
+            </div>
+            <div>
+              <label class="fl">Min Check (USD)</label>
+              <input class="inp" id="new_inv_min" type="number" value="100000" />
+            </div>
+            <div>
+              <label class="fl">Max Check (USD)</label>
+              <input class="inp" id="new_inv_max" type="number" value="1000000" />
+            </div>
+            <div class="span-2">
+              <label class="fl">Stages (comma-separated)</label>
+              <input class="inp" id="new_inv_stages" value="Pre-Seed, Seed" />
+            </div>
+            <div class="span-3">
+              <label class="fl">Sectors (comma-separated)</label>
+              <input class="inp" id="new_inv_sectors" value="AgriTech, Supply Chain, SaaS" />
+            </div>
+            <div class="span-5">
+              <label class="fl">Investment Thesis</label>
+              <textarea class="inp" id="new_inv_thesis" required placeholder="Describe target sectors, business models, and founder profiles..."></textarea>
+            </div>
+            <div class="span-5">
+              <button type="submit" class="btn-run">Index Investor in FAISS</button>
+            </div>
+          </form>
+          <div id="addInvStatus" class="status-msg"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const PRESETS = {
+      agrogrid: {
+        startup_name: "AgroGrid",
+        sector: "AgriTech",
+        stage: "Seed",
+        funding_ask_usd: 750000,
+        geography: "India",
+        traction_summary: "$18K MRR across 42 FPOs in Rajasthan, 22% MoM growth, 11.4x LTV:CAC.",
+        pitch_summary: "AI vision farm-gate produce grading and dynamic cold-chain routing platform connecting smallholder FPOs in Rajasthan to institutional food processors with T+1 payouts.",
+      },
+      ledgerpulse: {
+        startup_name: "LedgerPulse",
+        sector: "FinTech",
+        stage: "Pre-Seed",
+        funding_ask_usd: 250000,
+        geography: "India",
+        traction_summary: "140 MSMEs onboarded, $1.4M monthly invoice volume processed via UPI.",
+        pitch_summary: "UPI-native B2B invoice discounting, automated GST reconciliation, and embedded working-capital treasury platform for Tier-2 Indian manufacturers.",
+      },
+      medsight: {
+        startup_name: "MedSight AI",
+        sector: "HealthTech",
+        stage: "Seed",
+        funding_ask_usd: 1200000,
+        geography: "India",
+        traction_summary: "Deployed in 12 Tier-2 diagnostic clinics, 18,000 radiology scans triaged.",
+        pitch_summary: "Clinical AI triage copilot and affordable diagnostic workflow automation for regional hospitals and pathology labs across Tier-2/3 India.",
+      },
+    };
+
+    let lastMatches = [];
+    const el = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+    function switchView(view) {
+      ["overview", "directory", "add-investor"].forEach((v) => {
+        el("view-" + v).classList.toggle("hidden", v !== view);
+      });
+      document.querySelectorAll(".nav-item[data-view]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.view === view);
+      });
+      const titles = { overview: "Overview", directory: "Investor Index", "add-investor": "Add Investor" };
+      el("crumbTitle").textContent = titles[view] || "Overview";
+      if (view === "directory") loadDirectory();
+    }
+
+    document.querySelectorAll(".nav-item[data-view]").forEach((btn) => {
+      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    });
+
+    function applyPreset(key) {
+      const p = PRESETS[key];
+      if (!p) return;
+      Object.entries(p).forEach(([k, v]) => { if (el(k)) el(k).value = v; });
+      document.querySelectorAll(".pill-btn[data-preset]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.preset === key);
+      });
+      switchView("overview");
+      runMatch();
+    }
+
+    document.querySelectorAll("[data-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => applyPreset(btn.dataset.preset));
+    });
+
+    function renderSegBar(count) {
+      const filled = Math.min(16, Math.max(1, Math.round((count / 50) * 16)));
+      el("segBar").innerHTML = Array.from({ length: 16 }, (_, i) =>
+        `<div class="seg ${i < filled ? 'on' : ''}"></div>`
+      ).join("");
+    }
+
+    async function loadHealth() {
+      try {
+        const res = await fetch("/health");
+        const d = await res.json();
+        el("kpiInvestors").textContent = d.indexed_investors;
+        el("navInvCount").textContent = d.indexed_investors;
+        el("quotaVal").innerHTML = `${d.indexed_investors} <span>/ 50 theses</span>`;
+        renderSegBar(d.indexed_investors);
+        el("kpiMode").textContent = d.mode === "gemini" ? "Gemini" : "Mock";
+        el("kpiModel").textContent = d.llm_model;
+        el("modeFoot").textContent = `Mode: ${d.mode} (${d.llm_model})`;
+      } catch {
+        el("modeFoot").textContent = "API unavailable";
+      }
+    }
+
+    async function loadDirectory() {
+      const res = await fetch("/investors");
+      const d = await res.json();
+      el("dirBody").innerHTML = d.investors.map((inv) => `
+        <tr>
+          <td><strong>${esc(inv.name)}</strong><br><span style="color:var(--ink-subtle);font-size:11px;">${esc(inv.firm_type)}</span></td>
+          <td>${esc(inv.stages.join(", "))}</td>
+          <td>${esc(inv.sectors.join(", "))}</td>
+          <td>$${(inv.min_check_usd / 1000).toFixed(0)}k – $${(inv.max_check_usd / 1000).toFixed(0)}k</td>
+          <td style="color:var(--ink-muted); max-width:340px;">${esc(inv.thesis)}</td>
+        </tr>`).join("");
+    }
+
+    async function runMatch() {
+      const status = el("matchStatus");
+      status.className = "status-msg loading";
+      status.textContent = "Computing FAISS cosine similarity, metadata filters, and 2-line explanations...";
+      el("runMatchBtn").disabled = true;
+
+      const payload = {
+        startup_name: el("startup_name").value.trim(),
+        sector: el("sector").value.trim(),
+        stage: el("stage").value,
+        funding_ask_usd: Number(el("funding_ask_usd").value),
+        geography: el("geography").value.trim(),
+        traction_summary: el("traction_summary").value.trim(),
+        pitch_summary: el("pitch_summary").value.trim(),
+        top_k: Number(el("top_k").value),
+        strict_stage_filter: el("strict_stage_filter").checked,
+        strict_check_filter: el("strict_check_filter").checked,
+        strict_sector_filter: el("strict_sector_filter").checked,
+      };
+
+      try {
+        const res = await fetch("/match", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Match failed");
+        status.className = "status-msg";
+        lastMatches = data.matches || [];
+        renderMatches(data);
+        renderChart(lastMatches);
+        loadHealth();
+      } catch (err) {
+        status.className = "status-msg error";
+        status.textContent = err.message;
+      } finally {
+        el("runMatchBtn").disabled = false;
+      }
+    }
+
+    function renderMatches(data) {
+      const q = el("filterSearch").value.trim().toLowerCase();
+      const filtered = (data.matches || lastMatches).filter((m) =>
+        !q || m.name.toLowerCase().includes(q) || m.thesis.toLowerCase().includes(q)
+      );
+
+      if (lastMatches.length) {
+        el("kpiTopScore").textContent = lastMatches[0].match_score + "%";
+        el("kpiTopName").textContent = lastMatches[0].name;
+        el("kpiSim").textContent = Math.round(lastMatches[0].semantic_similarity * 100) + "%";
+      } else {
+        el("kpiTopScore").textContent = "--";
+        el("kpiTopName").textContent = "No matches";
+        el("kpiSim").textContent = "--";
+      }
+
+      el("resultsMeta").textContent = `Evaluated ${data.total_investors_evaluated} investors in ${data.mode} mode`;
+
+      if (!filtered.length) {
+        el("matchesList").innerHTML = '<p style="color:var(--ink-subtle); font-size:13px;">No investors matched current filters.</p>';
+        return;
+      }
+
+      el("matchesList").innerHTML = filtered.map((m) => {
+        const f = m.metadata_fit;
+        return `
+          <div class="match-row">
+            <div class="match-top">
+              <div>
+                <span class="inv-name">#${m.rank} ${esc(m.name)}</span>
+                <span class="inv-type">${esc(m.firm_type)}</span>
+              </div>
+              <span class="score-num">${m.match_score}/100</span>
+            </div>
+            <div class="score-bar-track"><div class="score-bar-fill" style="width:${m.match_score}%"></div></div>
+            <div class="explain-line">${esc(m.explanation)}</div>
+            <div class="meta-tags">
+              <span class="mtag ok">Sim ${(m.semantic_similarity * 100).toFixed(0)}%</span>
+              <span class="mtag ${f.sector_match ? 'ok' : ''}">Sector ${f.sector_match ? '✓' : '✕'}</span>
+              <span class="mtag ${f.stage_match ? 'ok' : ''}">Stage ${f.stage_match ? '✓' : '✕'}</span>
+              <span class="mtag ${f.check_size_match ? 'ok' : ''}">$${(m.min_check_usd/1000).toFixed(0)}k–$${(m.max_check_usd/1000).toFixed(0)}k ${f.check_size_match ? '✓' : '✕'}</span>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderChart(matches) {
+      const svg = el("scoreChart");
+      const tip = el("chartTooltip");
+      if (!matches.length) {
+        svg.innerHTML = '<text x="410" y="105" text-anchor="middle" fill="#8e9490" font-size="13">No match data to plot</text>';
+        return;
+      }
+
+      const W = 820, H = 210, padL = 42, padR = 24, padT = 20, padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const n = matches.length;
+      const stepX = n > 1 ? plotW / (n - 1) : 0;
+
+      const pts = matches.map((m, i) => {
+        const x = n > 1 ? padL + i * stepX : padL + plotW / 2;
+        const yScore = padT + plotH * (1 - m.match_score / 100);
+        const simPct = Math.round(m.semantic_similarity * 100);
+        const ySim = padT + plotH * (1 - simPct / 100);
+        return { x, yScore, ySim, m, simPct };
+      });
+
+      const grid = [0, 25, 50, 75, 100].map((v) => {
+        const y = padT + plotH * (1 - v / 100);
+        return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#f0f0ec" />
+                <text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#8e9490" font-size="10">${v}</text>`;
+      }).join("");
+
+      const scorePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.yScore}`).join(" ");
+      const areaPath = pts.length > 1
+        ? `${scorePath} L ${pts[pts.length - 1].x} ${padT + plotH} L ${pts[0].x} ${padT + plotH} Z`
+        : "";
+      const simPath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.ySim}`).join(" ");
+
+      const labels = pts.map((p) => {
+        const shortName = p.m.name.length > 14 ? p.m.name.slice(0, 13) + "…" : p.m.name;
+        return `<text x="${p.x}" y="${H - 10}" text-anchor="middle" fill="#666b68" font-size="10.5">${esc(shortName)}</text>`;
+      }).join("");
+
+      const dots = pts.map((p, idx) => `
+        <circle cx="${p.x}" cy="${p.yScore}" r="5" fill="#1f8a4c" stroke="#fff" stroke-width="2" class="pt-hit" data-idx="${idx}" style="cursor:pointer;" />
+        <circle cx="${p.x}" cy="${p.ySim}" r="4" fill="#141715" stroke="#fff" stroke-width="1.5" />
+      `).join("");
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="fernArea" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#22c55e" stop-opacity="0.22" />
+            <stop offset="100%" stop-color="#22c55e" stop-opacity="0.01" />
+          </linearGradient>
+        </defs>
+        ${grid}
+        ${areaPath ? `<path d="${areaPath}" fill="url(#fernArea)" />` : ""}
+        ${pts.length > 1 ? `<path d="${scorePath}" fill="none" stroke="#1f8a4c" stroke-width="2.5" />` : ""}
+        ${pts.length > 1 ? `<path d="${simPath}" fill="none" stroke="#141715" stroke-width="1.8" stroke-dasharray="4 3" />` : ""}
+        ${labels}
+        ${dots}
+      `;
+
+      svg.querySelectorAll(".pt-hit").forEach((c) => {
+        c.addEventListener("mouseenter", (ev) => {
+          const p = pts[Number(c.dataset.idx)];
+          tip.innerHTML = `
+            <div style="font-weight:700; margin-bottom:4px;">#${p.m.rank} ${esc(p.m.name)}</div>
+            <div style="display:flex; justify-content:space-between; gap:12px;"><span style="color:#86efac;">● Match Score</span><strong>${p.m.match_score}/100</strong></div>
+            <div style="display:flex; justify-content:space-between; gap:12px;"><span style="color:#d4d4d8;">● Thesis Sim</span><strong>${p.simPct}%</strong></div>
+          `;
+          tip.style.display = "block";
+          tip.style.left = Math.min(el("chartWrap").clientWidth - 170, Math.max(8, (p.x / W) * el("chartWrap").clientWidth - 75)) + "px";
+          tip.style.top = "10px";
+        });
+        c.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+      });
+    }
+
+    el("matchForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      runMatch();
+    });
+
+    el("filterSearch").addEventListener("input", () => {
+      if (lastMatches.length) renderMatches({ total_investors_evaluated: el("kpiInvestors").textContent, mode: el("kpiMode").textContent.toLowerCase(), matches: lastMatches });
+    });
+
+    el("addInvForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const status = el("addInvStatus");
+      status.className = "status-msg loading";
+      status.textContent = "Embedding investor thesis and rebuilding FAISS index...";
+      try {
+        const res = await fetch("/investors", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            investor_id: el("new_inv_id").value.trim(),
+            name: el("new_inv_name").value.trim(),
+            firm_type: el("new_inv_type").value.trim(),
+            min_check_usd: Number(el("new_inv_min").value),
+            max_check_usd: Number(el("new_inv_max").value),
+            stages: el("new_inv_stages").value.split(",").map((s) => s.trim()).filter(Boolean),
+            sectors: el("new_inv_sectors").value.split(",").map((s) => s.trim()).filter(Boolean),
+            geographies: ["India"],
+            thesis: el("new_inv_thesis").value.trim(),
+          }),
+        });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.detail || "Failed to add investor");
+        status.className = "status-msg";
+        status.style.display = "block";
+        status.style.background = "var(--emerald-soft)";
+        status.style.color = "var(--emerald)";
+        status.textContent = `Indexed! Total investors in FAISS: ${d.count}`;
+        loadHealth();
+      } catch (err) {
+        status.className = "status-msg error";
+        status.textContent = err.message;
+      }
+    });
+
+    loadHealth().then(runMatch);
+  </script>
+</body>
+</html>

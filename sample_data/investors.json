@@ -1,0 +1,134 @@
+[
+  {
+    "investor_id": "omnivore-vc",
+    "name": "Omnivore",
+    "firm_type": "Venture Capital",
+    "stages": ["Pre-Seed", "Seed", "Series A"],
+    "sectors": ["AgriTech", "ClimateTech", "Supply Chain", "Rural FinTech"],
+    "min_check_usd": 250000,
+    "max_check_usd": 3000000,
+    "geographies": ["India"],
+    "thesis": "Backs mission-driven founders building agritech, post-harvest cold-chain logistics, farm-gate quality intelligence, FPO enablement, and rural climate resilience across Bharat."
+  },
+  {
+    "investor_id": "rajasthan-angel-network",
+    "name": "Rajasthan Angel Network (RAIN)",
+    "firm_type": "Angel Syndicate",
+    "stages": ["Pre-Seed", "Seed"],
+    "sectors": ["AgriTech", "Manufacturing", "D2C", "SMB SaaS", "FinTech"],
+    "min_check_usd": 50000,
+    "max_check_usd": 500000,
+    "geographies": ["India", "Rajasthan"],
+    "thesis": "Invests early in Tier-2 and Tier-3 founders across Rajasthan and North India solving regional B2B trade, mandi digitization, textile/manufacturing supply chains, and local commerce."
+  },
+  {
+    "investor_id": "blume-ventures",
+    "name": "Blume Ventures",
+    "firm_type": "Venture Capital",
+    "stages": ["Pre-Seed", "Seed"],
+    "sectors": ["AI/ML", "B2B SaaS", "FinTech", "DeepTech", "Logistics"],
+    "min_check_usd": 500000,
+    "max_check_usd": 2500000,
+    "geographies": ["India", "US-India"],
+    "thesis": "High-conviction early-stage VC backing tech-first Indian startups building enterprise AI workflows, developer tools, embedded fintech infrastructure, and cross-border SaaS."
+  },
+  {
+    "investor_id": "rainmatter-health",
+    "name": "Rainmatter by Zerodha",
+    "firm_type": "Corporate VC / Ecosystem Fund",
+    "stages": ["Pre-Seed", "Seed", "Series A"],
+    "sectors": ["ClimateTech", "HealthTech", "FinTech", "AgriTech"],
+    "min_check_usd": 200000,
+    "max_check_usd": 2000000,
+    "geographies": ["India"],
+    "thesis": "Patient capital for Indian startups improving financial inclusion, preventive healthcare, sustainable agriculture, and climate-positive supply chains without aggressive burn."
+  },
+  {
+    "investor_id": "peak-xv-surge",
+    "name": "Peak XV Surge",
+    "firm_type": "Accelerator & Seed Fund",
+    "stages": ["Pre-Seed", "Seed"],
+    "sectors": ["AI/ML", "B2B SaaS", "FinTech", "Consumer", "Developer Tools"],
+    "min_check_usd": 1000000,
+    "max_check_usd": 3000000,
+    "geographies": ["India", "SEA"],
+    "thesis": "Rapid-scale seed program backing category-defining founders in India and Southeast Asia building AI-native software, vertical SaaS, and digital financial rails."
+  },
+  {
+    "investor_id": "bharat-innovation-fund",
+    "name": "Bharat Innovation Fund",
+    "firm_type": "DeepTech VC",
+    "stages": ["Seed", "Series A"],
+    "sectors": ["DeepTech", "Manufacturing", "AI/ML", "HealthTech", "AgriTech"],
+    "min_check_usd": 400000,
+    "max_check_usd": 2500000,
+    "geographies": ["India"],
+    "thesis": "Backed by CIIE.CO, invests in IP-driven deep tech, computer vision for industrial/agri grading, robotics, medtech diagnostics, and smart manufacturing."
+  },
+  {
+    "investor_id": "100x-vc",
+    "name": "100X.VC",
+    "firm_type": "Micro-VC",
+    "stages": ["Pre-Seed"],
+    "sectors": ["B2B SaaS", "FinTech", "D2C", "HealthTech", "AI/ML", "AgriTech"],
+    "min_check_usd": 100000,
+    "max_check_usd": 250000,
+    "geographies": ["India"],
+    "thesis": "First institutional check via iSAFE notes for early-stage Indian founders with initial MVP validation across vertical SaaS, fintech, consumer brands, and AI."
+  },
+  {
+    "investor_id": "stellaris-venture",
+    "name": "Stellaris Venture Partners",
+    "firm_type": "Venture Capital",
+    "stages": ["Seed", "Series A"],
+    "sectors": ["B2B SaaS", "AI/ML", "FinTech", "SMB SaaS"],
+    "min_check_usd": 750000,
+    "max_check_usd": 4000000,
+    "geographies": ["India", "Global"],
+    "thesis": "Sector-focused early-stage fund partnering with India-built global SaaS, generative AI enterprise copilots, SMB digitization, and B2B marketplace platforms."
+  },
+  {
+    "investor_id": "healthquad",
+    "name": "HealthQuad",
+    "firm_type": "Sector VC",
+    "stages": ["Seed", "Series A", "Series B"],
+    "sectors": ["HealthTech", "MedTech", "AI/ML"],
+    "min_check_usd": 1000000,
+    "max_check_usd": 6000000,
+    "geographies": ["India"],
+    "thesis": "Dedicated healthcare transformation fund investing in clinical AI triage, affordable diagnostics, hospital workflow automation, and Tier-2/3 care delivery."
+  },
+  {
+    "investor_id": "inflexor-ventures",
+    "name": "Inflexor Ventures",
+    "firm_type": "DeepTech & Enterprise VC",
+    "stages": ["Pre-Seed", "Seed", "Series A"],
+    "sectors": ["DeepTech", "Manufacturing", "AI/ML", "CleanTech"],
+    "min_check_usd": 300000,
+    "max_check_usd": 2500000,
+    "geographies": ["India"],
+    "thesis": "Invests in technology-IP startups across industrial IoT, manufacturing automation, supply-chain AI, clean energy storage, and enterprise cybersecurity."
+  },
+  {
+    "investor_id": "campus-fund",
+    "name": "Campus Fund",
+    "firm_type": "Student-Focused Micro-VC",
+    "stages": ["Pre-Seed"],
+    "sectors": ["AI/ML", "B2B SaaS", "Developer Tools", "FinTech", "HealthTech"],
+    "min_check_usd": 50000,
+    "max_check_usd": 200000,
+    "geographies": ["India"],
+    "thesis": "Backs student and recent-graduate founders across Indian engineering campuses building high-velocity AI tools, developer platforms, and early SaaS products."
+  },
+  {
+    "investor_id": "fintech-nexus-angels",
+    "name": "FinTech Nexus Angels",
+    "firm_type": "Operator Angel Collective",
+    "stages": ["Pre-Seed", "Seed"],
+    "sectors": ["FinTech", "SMB SaaS", "Rural FinTech"],
+    "min_check_usd": 100000,
+    "max_check_usd": 600000,
+    "geographies": ["India"],
+    "thesis": "Former banking and payments operators backing UPI-native B2B credit, invoice discounting, embedded GST/compliance automation, and MSME treasury tools."
+  }
+]
